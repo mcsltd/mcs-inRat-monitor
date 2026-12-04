@@ -1,6 +1,9 @@
-from dataclasses import dataclass, field
+import datetime
+from dataclasses import dataclass, field, InitVar
 
 from device.enums import TypeSignal
+from device.structures import Usage
+from utils.events import get_battery_level, usage_to_str
 
 
 @dataclass
@@ -48,3 +51,18 @@ class DeviceUsage:
     advertising_sec: int
     connection_sec: int
     data_sec: int
+
+@dataclass
+class BatteryEvent:
+    timestamp: float = field(init=False)
+    level: str = field(init=False)
+    desc: str = field(init=False)
+    usage: InitVar[Usage]
+
+    def __post_init__(self, usage: Usage) -> None:
+        self.timestamp = datetime.datetime.now().timestamp()
+        self.level = f"{get_battery_level(usage)}"
+        self.desc = usage_to_str(usage)
+
+    def __str__(self) -> str:
+        return f"B {self.level}%"

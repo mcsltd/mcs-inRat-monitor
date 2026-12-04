@@ -9,14 +9,12 @@ import numpy as np
 from PySide6.QtCore import QObject, Signal, Qt, QTimer
 from PySide6.QtWidgets import QMessageBox, QFrame
 from bleak import BLEDevice
-from fontTools.subset import usage
 
 from device.constants import Pkt
 from device.enums import EnabledChannels, TypeSignal, EventType
-from device.inrat import inRat, FIRMWARE_ACC_EXG, FIRMWARE_V0
-from device.models import DeviceProperty, DeviceConfig, ExgConfig, EventConfig, AccConfig, DeviceUsage
+from device.inrat import inRat, FIRMWARE_ACC_EXG
+from device.models import DeviceProperty, DeviceConfig, ExgConfig, EventConfig, AccConfig, DeviceUsage, BatteryEvent
 from device.structures import Event, Usage
-from device.ui.config_dialog import DlgConfigDevice
 from device.ui.config_pane import FrmConfigDevicePane
 from device.ui.control_pane import FrmControlDevicePane
 
@@ -24,6 +22,7 @@ from device.ui.control_pane import FrmControlDevicePane
 from device.res.frm_device_status import Ui_FrmDeviceStatus
 from events import DeviceEvent, DevicePropertyEvent
 from utils.copies import copy_packet
+from utils.events import usage_to_str
 
 logger = logging.getLogger(__name__)
 
@@ -651,10 +650,17 @@ class inRatDevice(QObject):
         try:
             status = future.result()
             usage = status.Usage
+
             self._usage = DeviceUsage(
                 power_on_count=usage.PowerOnCount,
-                advertising_sec=usage.AdvertisingSeconds, connection_sec=usage.ConnectionSeconds, data_sec=usage.DataSendSeconds,
+                advertising_sec=usage.AdvertisingSeconds,
+                connection_sec=usage.ConnectionSeconds,
+                data_sec=usage.DataSendSeconds,
             )
+
+            # отправка события батареи для сохранения в edf
+            event_battery = BatteryEvent(usage)
+            self.event.emit(event_battery)
 
             level = self.__get_battery_level(usage)
             logger.debug(f"{self.__class__}: t_adv={usage.AdvertisingSeconds}; t_con={usage.ConnectionSeconds}; t_data={usage.DataSendSeconds};")

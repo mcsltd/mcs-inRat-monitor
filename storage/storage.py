@@ -15,6 +15,7 @@ from pyedflib import EdfWriter
 from device.constants import Const
 from device.device import SignalDatablock
 from device.enums import EventType
+from device.models import BatteryEvent
 from device.utils import get_orientation
 from storage.config_pane import FrmConfigStorage
 from storage.info_pane import FrmInfoRecording
@@ -660,6 +661,11 @@ class Storage(QObject):
         if isinstance(event, dict) and event.get("type") == "RPeakDetected":
             timestamp = (event["data"] - self._exg_start_sample * self._exg_param.counter_per_sample) / self._exg_param.sample_rate
             self._ev_buffer.append((timestamp, "R"))
+
+        if isinstance(event, BatteryEvent):
+            timestamp = event.timestamp -  self._recording_start_time.timestamp()
+            self._ev_buffer.append((timestamp, str(event)))
+
 
     def receiver_event(self, event):
         """ получить события от приёмников (снизу-вверх) """
