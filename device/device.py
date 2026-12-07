@@ -1,27 +1,26 @@
 import asyncio
 import logging
 import time
+import numpy as np
+
 from asyncio import AbstractEventLoop
 from concurrent.futures import Future
 from threading import Thread
-
-import numpy as np
 from PySide6.QtCore import QObject, Signal, Qt, QTimer
 from PySide6.QtWidgets import QMessageBox, QFrame
 from bleak import BLEDevice
-from fontTools.subset import usage
 
 from device.constants import Pkt
-from device.enums import EnabledChannels, TypeSignal, EventType
-from device.inrat import inRat, FIRMWARE_ACC_EXG, FIRMWARE_V0
-from device.models import DeviceProperty, DeviceConfig, ExgConfig, EventConfig, AccConfig, DeviceUsage
+from device.enums import EnabledChannels, TypeSignal, EventType, InRatEventType
+from device.inrat import inRat, FIRMWARE_ACC_EXG
+from device.models import DeviceProperty, DeviceConfig, ExgConfig, EventConfig, AccConfig, DeviceUsage, InRatEvent
 from device.structures import Event, Usage
-from device.ui.config_dialog import DlgConfigDevice
 from device.ui.config_pane import FrmConfigDevicePane
 from device.ui.control_pane import FrmControlDevicePane
 
 # ui
 from device.res.frm_device_status import Ui_FrmDeviceStatus
+from device.utils import calculate_battery_level
 from events import DeviceEvent, DevicePropertyEvent
 from utils.copies import copy_packet
 
@@ -92,7 +91,6 @@ class SignalDatablock:
         класс, описывающий структуру передаваемого сигнала
         используется для настройки всех модулей
     """
-
 
     def __init__(
             self,
@@ -178,6 +176,8 @@ class inRatDevice(QObject):
         self._timer_check_conn = QTimer()
         self._timer_check_conn.setInterval(1000)
         self._timer_check_conn.timeout.connect(self.check_connection)
+
+        self._status_polling_interval_sec = 10.0
 
     def check_connection(self):
         """ проверка соединения """
@@ -595,7 +595,6 @@ class inRatDevice(QObject):
     def stop(self):
         """ остановка получения данных с inRat """
         future = asyncio.run_coroutine_threadsafe(self._inrat.stop_acquisition(), self._loop)
-
         self._running = False
 
         # остановка классов-приёмников данных
@@ -621,12 +620,7 @@ class inRatDevice(QObject):
         """ обработка остановки устройства """
         self._control_pane.set_pause()
         self._timer_check_conn.stop()
-        self.event.emit(
-            DeviceEvent(
-                type="AcquisitionStop",
-                desc=f"{self._inrat.name} остановлен"
-            )
-        )
+        self.event.emit(DeviceEvent(type="AcquisitionStop", desc=f"{self._inrat.name} остановлен"))
 
     def on_state_activate_changed(self, state: Qt.CheckState):
         """ обработка активации/деактивации устройства """
@@ -641,7 +635,7 @@ class inRatDevice(QObject):
         t = time.time()
 
         # получение данных о inRat каждые 10 секунд
-        if self._battery_pane and t - self.battery_timer > 10.0:
+        if self._battery_pane and t - self.battery_timer > self._status_polling_interval_sec:
             future = asyncio.run_coroutine_threadsafe(self._inrat.get_status(), self._loop)
             future.add_done_callback(self._on_status_received)
             self.battery_timer = time.time()
@@ -656,23 +650,22 @@ class inRatDevice(QObject):
                 advertising_sec=usage.AdvertisingSeconds, connection_sec=usage.ConnectionSeconds, data_sec=usage.DataSendSeconds,
             )
 
-            level = self.__get_battery_level(usage)
-            logger.debug(f"{self.__class__}: t_adv={usage.AdvertisingSeconds}; t_con={usage.ConnectionSeconds}; t_data={usage.DataSendSeconds};")
+            logger.debug(
+                f"{self.__class__}:"
+                f" t_adv={usage.AdvertisingSeconds};"
+                f" t_con={usage.ConnectionSeconds};"
+                f" t_data={usage.DataSendSeconds};"
+            )
+
+            # отправка события уровня батарейки
+            level = calculate_battery_level(usage)
+            ev = InRatEvent(type=InRatEventType.BATTERY, data=f"B {level}%")
+            self.send_event(ev)
+            logger.debug(f"inRatDevice: уровень батареи - {level}")
+
             self._battery_pane.set_level(level)
         except Exception as err:
             logger.error(f"{self.__class__}: ошибка получения свойства Status - {err} %")
-
-    @staticmethod
-    def __get_battery_level(usage: Usage) -> int:
-        """ расчёт уровня батареи в процентах """
-        q_mas = 504_000 * 0.7 # 140mAh, 0.7 - вычислен из технической документации
-        i_adv, i_con, i_data = 0.023, 0.06, 0.6
-        t_adv, t_con, t_data = usage.AdvertisingSeconds, usage.ConnectionSeconds, usage.DataSendSeconds
-        level = int((q_mas - (i_adv * t_adv + i_con * t_con + i_data * t_data)) / q_mas * 100)
-        logger.debug(f"inRatDevice: уровень батареи - {level}")
-        if level < 5:
-            return 5
-        return level
 
     def process_event(self, event):
         """ обработка события от приёмников/родителей """

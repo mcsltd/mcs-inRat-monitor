@@ -304,7 +304,6 @@ class inRat:
         except Exception as err:
             logger.error(f"{self.name}: ошибка передачи команды Activate/Deactivate - {err}")
 
-
     async def start_acquisition(
             self,
             # event_queue: asyncio.Queue| None = None,
@@ -440,7 +439,6 @@ class inRat:
 
         self._lst_counter_ev = 0
         self._counter_ev_offset = 0
-
 
     async def disconnect(self):
         """ закрытие соединения с устройством """
