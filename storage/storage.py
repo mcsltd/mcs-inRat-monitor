@@ -662,8 +662,12 @@ class Storage(QObject):
             timestamp = (event["data"] - self._exg_start_sample * self._exg_param.counter_per_sample) / self._exg_param.sample_rate
             self._ev_buffer.append((timestamp, "R"))
 
-        # сохранение уровня батареи
-        if isinstance(event, InRatEvent) and event.type is InRatEventType.BATTERY:
+        # сохранение событий состояния устройства (батарея, VDDIO, USAGE)
+        if isinstance(event, InRatEvent) and event.type in (
+            InRatEventType.BATTERY,
+            InRatEventType.VDDIO,
+            InRatEventType.USAGE,
+        ):
             timestamp = event.timestamp - self._recording_start_time.timestamp()
             self._ev_buffer.append((timestamp, event.data))
 

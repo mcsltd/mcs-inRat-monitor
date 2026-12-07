@@ -34,12 +34,12 @@ def get_orientation(value: int):
         return "x-"
     return None
 
-def calculate_battery_level(usage: Usage) -> int:
+def calculate_battery_level(usage: Usage) -> float:
     """ расчёт уровня батареи в процентах """
     q_mas = 504_000 * 0.7 # 140mAh, 0.7 - вычислен из технической документации
     i_adv, i_con, i_data = 0.023, 0.06, 0.6
     t_adv, t_con, t_data = usage.AdvertisingSeconds, usage.ConnectionSeconds, usage.DataSendSeconds
-    level = int((q_mas - (i_adv * t_adv + i_con * t_con + i_data * t_data)) / q_mas * 100)
+    level = round((q_mas - (i_adv * t_adv + i_con * t_con + i_data * t_data)) / q_mas * 100, 1)
     if level < 5:
         return 5
     return level

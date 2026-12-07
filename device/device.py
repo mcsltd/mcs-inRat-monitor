@@ -657,13 +657,28 @@ class inRatDevice(QObject):
                 f" t_data={usage.DataSendSeconds};"
             )
 
-            # отправка события уровня батарейки
+            # отправка событий состояния устройства
             level = calculate_battery_level(usage)
-            ev = InRatEvent(type=InRatEventType.BATTERY, data=f"B {level}%")
-            self.send_event(ev)
-            logger.debug(f"inRatDevice: уровень батареи - {level}")
 
-            self._battery_pane.set_level(level)
+            ev_b = InRatEvent(type=InRatEventType.BATTERY, data=f"B {level}%")
+            self.send_event(ev_b)
+            logger.debug(f"{self.__class__}: уровень батареи - {ev_b.data}")
+
+            ev_v = InRatEvent(type=InRatEventType.VDDIO, data=f"V {status.Vddio}")
+            self.send_event(ev_v)
+            logger.debug(f"{self.__class__}: vddio - {ev_v.data}")
+
+            ev_u = InRatEvent(
+                type=InRatEventType.USAGE,
+                data=(
+                    f"PACD {usage.PowerOnCount} {usage.AdvertisingSeconds}"
+                    f" {usage.ConnectionSeconds} {usage.DataSendSeconds}"
+                ),
+            )
+            self.send_event(ev_u)
+            logger.debug(f"{self.__class__}: usage - {ev_u.data}")
+
+            self._battery_pane.set_level(int(level))
         except Exception as err:
             logger.error(f"{self.__class__}: ошибка получения свойства Status - {err} %")
 
