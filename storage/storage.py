@@ -133,6 +133,9 @@ class Storage(QObject):
         self._include_level = config.include_level
         self._include_status = config.include_status
 
+        # обновление параметров записи
+        self.update_params(params_exg=self._exg_param, params_acc=self._acc_param)
+
     @staticmethod
     def _default_write_dir() -> str:
         """ папка по умолчанию для записи данных """
@@ -675,7 +678,6 @@ class Storage(QObject):
         """ обработка событий состояния и уровня батареи InRat """
         include_battery = self._include_level
         include_status = self._include_status
-        print(f"{include_status=} {include_battery=}")
         if not (include_battery or include_status):
             return
 

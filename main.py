@@ -30,7 +30,7 @@ from widget import WaitingDialog
 # constants
 COMPANY_NAME = "Medical Computer Systems Ltd"
 APP_NAME = "inRat monitor"
-__version__ = "1.2.5-rc"
+__version__ = "1.2.6"
 
 logger = logging.getLogger(__name__)
 
