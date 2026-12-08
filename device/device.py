@@ -177,7 +177,7 @@ class inRatDevice(QObject):
         self._timer_check_conn.setInterval(1000)
         self._timer_check_conn.timeout.connect(self.check_connection)
 
-        self._status_polling_interval_sec = 10.0
+        self._status_polling_interval_sec = 60.0
 
     def check_connection(self):
         """ проверка соединения """

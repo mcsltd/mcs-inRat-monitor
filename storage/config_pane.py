@@ -48,5 +48,7 @@ class FrmConfigStorage(QFrame, Ui_FrmConfigStoragePane):
         config = StorageConfig(
             write_dir=self.lineEditPath.text() or None,
             duration_min=self.spinBoxDuration.value(),
+            include_status=self.checkBoxStatus.isChecked(),
+            include_level=self.checkBoxLevel.isChecked(),
         )
         self.signal_apply.emit(config)

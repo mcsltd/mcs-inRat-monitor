@@ -201,6 +201,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         for item in reversed(row):
             self.horizontalLayoutControlPane.insertWidget(0, item)
 
+        self.scanner.start_scan()
+
     def _make_module_separator(self) -> QFrame:
         """ вертикальный разделитель между панелями управления модулями """
         line = QFrame(self)
