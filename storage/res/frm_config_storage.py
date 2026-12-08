@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_config_storageISbqib.ui'
+## Form generated from reading UI file 'frm_config_storageLAdTdP.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -15,16 +15,16 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QFormLayout, QFrame, QGridLayout,
-    QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QSpinBox,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QFormLayout, QFrame,
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QPushButton, QSizePolicy, QSpacerItem,
+    QSpinBox, QVBoxLayout, QWidget)
 
 class Ui_FrmConfigStoragePane(object):
     def setupUi(self, FrmConfigStoragePane):
         if not FrmConfigStoragePane.objectName():
             FrmConfigStoragePane.setObjectName(u"FrmConfigStoragePane")
-        FrmConfigStoragePane.resize(570, 508)
+        FrmConfigStoragePane.resize(576, 521)
         self.gridLayout = QGridLayout(FrmConfigStoragePane)
         self.gridLayout.setObjectName(u"gridLayout")
         self.verticalLayout = QVBoxLayout()
@@ -78,6 +78,28 @@ class Ui_FrmConfigStoragePane(object):
 
         self.formLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.label_2)
 
+        self.label_3 = QLabel(self.groupBox_2)
+        self.label_3.setObjectName(u"label_3")
+
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.label_3)
+
+        self.checkBoxLevel = QCheckBox(self.groupBox_2)
+        self.checkBoxLevel.setObjectName(u"checkBoxLevel")
+        self.checkBoxLevel.setChecked(True)
+
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.checkBoxLevel)
+
+        self.label_4 = QLabel(self.groupBox_2)
+        self.label_4.setObjectName(u"label_4")
+
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.label_4)
+
+        self.checkBoxStatus = QCheckBox(self.groupBox_2)
+        self.checkBoxStatus.setObjectName(u"checkBoxStatus")
+        self.checkBoxStatus.setChecked(True)
+
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.checkBoxStatus)
+
 
         self.gridLayout_3.addLayout(self.formLayout, 0, 0, 1, 1)
 
@@ -119,6 +141,10 @@ class Ui_FrmConfigStoragePane(object):
         self.labelDuration.setText(QCoreApplication.translate("FrmConfigStoragePane", u"\u0414\u043b\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c \u0444\u0430\u0439\u043b\u0430", None))
         self.label.setText(QCoreApplication.translate("FrmConfigStoragePane", u"\u0424\u043e\u0440\u043c\u0430\u0442 \u0437\u0430\u043f\u0438\u0441\u0438", None))
         self.label_2.setText(QCoreApplication.translate("FrmConfigStoragePane", u"EDF", None))
+        self.label_3.setText(QCoreApplication.translate("FrmConfigStoragePane", u"\u0423\u0440\u043e\u0432\u0435\u043d\u044c \u0431\u0430\u0442\u0430\u0440\u0435\u0438", None))
+        self.checkBoxLevel.setText("")
+        self.label_4.setText(QCoreApplication.translate("FrmConfigStoragePane", u"\u0421\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u0435 InRat", None))
+        self.checkBoxStatus.setText("")
         self.pushButtonOk.setText(QCoreApplication.translate("FrmConfigStoragePane", u"\u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c", None))
     # retranslateUi
 

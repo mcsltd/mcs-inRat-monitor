@@ -1,3 +1,4 @@
+import datetime
 from dataclasses import dataclass, field
 
 from device.enums import TypeSignal
@@ -48,3 +49,13 @@ class DeviceUsage:
     advertising_sec: int
     connection_sec: int
     data_sec: int
+
+@dataclass
+class InRatEvent:
+    """ Класс, описывающий события, приходящий от InRat """
+    timestamp: float | None = field(init=False)
+    type: str # type activity(A), orientation(O), freefall(f), battery(b), temperature(T), VDDIO(V), USAGE(PACD)
+    data: str
+
+    def __post_init__(self):
+        self.timestamp = datetime.datetime.now().timestamp()

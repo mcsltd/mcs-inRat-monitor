@@ -1,4 +1,4 @@
-from enum import IntEnum, IntFlag, auto, Enum
+from enum import IntEnum, IntFlag, auto, Enum, StrEnum
 
 
 class Mode(IntEnum):
@@ -50,3 +50,12 @@ class TypeSignal(Enum):
     ACC = "acc"
     EEG = "eeg"
     ECG = "ecg"
+
+class InRatEventType(StrEnum):
+    BATTERY = "B"
+    ACTIVITY = "A"
+    ORIENTATION = "O"
+    FREEFALL = "F"
+    TEMPERATURE = "T"
+    USAGE = "U"
+    VDDIO = "V"

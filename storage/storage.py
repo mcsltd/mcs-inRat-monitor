@@ -14,7 +14,8 @@ from pyedflib import EdfWriter
 
 from device.constants import Const
 from device.device import SignalDatablock
-from device.enums import EventType
+from device.enums import EventType, InRatEventType
+from device.models import InRatEvent
 from device.utils import get_orientation
 from storage.config_pane import FrmConfigStorage
 from storage.info_pane import FrmInfoRecording
@@ -52,6 +53,7 @@ class Storage(QObject):
 
         # general recording params
         self._recording_start_time = None
+        self._recording_start_ts = None
         self._duration_min: int = 20
         self._sec_buffer_size = self._duration_min * 60
         self._format = "edf"
@@ -88,6 +90,8 @@ class Storage(QObject):
             self.load_settings()
 
         self._config_pane = FrmConfigStorage(self)
+        self._include_level: bool = self._config_pane.checkBoxLevel.isChecked()
+        self._include_status: bool = self._config_pane.checkBoxStatus.isChecked()
 
     @property
     def config_pane(self):
@@ -126,6 +130,11 @@ class Storage(QObject):
             self._write_dir = config.write_dir
         self._duration_min = max(1, min(30, int(config.duration_min)))
         self._sec_buffer_size = self._duration_min * 60
+        self._include_level = config.include_level
+        self._include_status = config.include_status
+
+        # обновление параметров записи
+        self.update_params(params_exg=self._exg_param, params_acc=self._acc_param)
 
     @staticmethod
     def _default_write_dir() -> str:
@@ -381,6 +390,7 @@ class Storage(QObject):
             pass
         self._recording = True
         self._recording_start_time = datetime.datetime.now()
+        self._recording_start_ts = self._recording_start_time.timestamp()
 
         self._control_pane.set_start()
 
@@ -638,6 +648,7 @@ class Storage(QObject):
         self._recording = False
         self._running = False
         self._recording_start_time = None
+        self._recording_start_ts = None
         self._device_name = None
         self._object_name = None
         self._cnt_file = 0
@@ -660,6 +671,29 @@ class Storage(QObject):
         if isinstance(event, dict) and event.get("type") == "RPeakDetected":
             timestamp = (event["data"] - self._exg_start_sample * self._exg_param.counter_per_sample) / self._exg_param.sample_rate
             self._ev_buffer.append((timestamp, "R"))
+        if isinstance(event, InRatEvent):
+            self._process_event_status(event)
+
+    def _process_event_status(self, event: InRatEvent):
+        """ обработка событий состояния и уровня батареи InRat """
+        include_battery = self._include_level
+        include_status = self._include_status
+        if not (include_battery or include_status):
+            return
+
+        event_type = event.type
+        if include_battery and event_type == InRatEventType.BATTERY:
+            pass
+        elif include_status and event_type in (InRatEventType.VDDIO, InRatEventType.USAGE):
+            pass
+        else:
+            return
+
+        if self._recording_start_ts is None or event.timestamp is None:
+            return
+
+        timestamp = event.timestamp - self._recording_start_ts
+        self._ev_buffer.append((timestamp, event.data))
 
     def receiver_event(self, event):
         """ получить события от приёмников (снизу-вверх) """
